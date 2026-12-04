@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "src/pt/3xyaoi/**"
+      - "3xyaoi-mihon-repository-corrigido-v2.zip"
       - ".github/workflows/main.yml"
 
 jobs:
@@ -24,7 +24,13 @@ jobs:
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Extrair arquivos do repositorio
+        run: |
+          unzip -q 3xyaoi-mihon-repository-corrigido-v2.zip
+          chmod +x 3xyaoi-repo/gradlew
+
       - name: Compilar extensao
+        working-directory: 3xyaoi-repo
         run: ./gradlew :src:pt:3xyaoi:assembleRelease --stacktrace
 
       - name: Salvar arquivos gerados
@@ -32,6 +38,6 @@ jobs:
         with:
           name: 3X-Yaoi
           path: |
-            src/pt/3xyaoi/build/outputs/apk/release/*.apk
-            src/pt/3xyaoi/build/outputs/jar/release/*.jar
-          if-no-files-found: warn
+            3xyaoi-repo/src/pt/3xyaoi/build/outputs/apk/release/*.apk
+            3xyaoi-repo/src/pt/3xyaoi/build/outputs/jar/release/*.jar
+          if-no-files-found: error
