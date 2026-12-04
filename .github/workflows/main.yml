@@ -24,13 +24,21 @@ jobs:
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Extrair arquivos do repositorio
+      - name: Extrair arquivos e localizar Gradle
         run: |
           unzip -q 3xyaoi-mihon-repository-corrigido-v2.zip
-          chmod +x 3xyaoi-repo/gradlew
+          GRADLEW_PATH="$(find . -type f -name gradlew -not -path './.git/*' -print -quit)"
+          if [ -z "$GRADLEW_PATH" ]; then
+            echo "ERRO: gradlew nao encontrado dentro do ZIP."
+            find . -maxdepth 5 -type f | head -100
+            exit 1
+          fi
+          GRADLE_ROOT="$(dirname "$GRADLEW_PATH")"
+          echo "GRADLE_ROOT=$GRADLE_ROOT" >> "$GITHUB_ENV"
+          chmod +x "$GRADLEW_PATH"
 
       - name: Compilar extensao
-        working-directory: 3xyaoi-repo
+        working-directory: ${{ env.GRADLE_ROOT }}
         run: ./gradlew :src:pt:3xyaoi:assembleRelease --stacktrace
 
       - name: Salvar arquivos gerados
@@ -38,6 +46,6 @@ jobs:
         with:
           name: 3X-Yaoi
           path: |
-            3xyaoi-repo/src/pt/3xyaoi/build/outputs/apk/release/*.apk
-            3xyaoi-repo/src/pt/3xyaoi/build/outputs/jar/release/*.jar
+            **/src/pt/3xyaoi/build/outputs/**/*.apk
+            **/src/pt/3xyaoi/build/outputs/**/*.jar
           if-no-files-found: error
