@@ -1,0 +1,37 @@
+name: Build 3X Yaoi
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/pt/3xyaoi/**"
+      - ".github/workflows/main.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar o repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Compilar extensao
+        run: ./gradlew :src:pt:3xyaoi:assembleRelease --stacktrace
+
+      - name: Salvar arquivos gerados
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3X-Yaoi
+          path: |
+            src/pt/3xyaoi/build/outputs/apk/release/*.apk
+            src/pt/3xyaoi/build/outputs/jar/release/*.jar
+          if-no-files-found: warn
