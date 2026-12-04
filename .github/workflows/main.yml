@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "3xyaoi-mihon-repository-corrigido-v2.zip"
+      - "3xyaoi-mihon-repository-corrigido-v2-ajustado_083609.zip"
       - ".github/workflows/main.yml"
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
 
       - name: Extrair arquivos e localizar Gradle
         run: |
-          unzip -q 3xyaoi-mihon-repository-corrigido-v2.zip
+          unzip -q 3xyaoi-mihon-repository-corrigido-v2-ajustado_083609.zip
           GRADLEW_PATH="$(find . -type f -name gradlew -not -path './.git/*' -print -quit)"
           if [ -z "$GRADLEW_PATH" ]; then
             echo "ERRO: gradlew nao encontrado dentro do ZIP."
